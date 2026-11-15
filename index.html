@@ -40,15 +40,16 @@
       <h1 class="reveal">把学习流程交给 AI，<br /><span class="grad">把时间留给思考</span></h1>
       <p class="lead reveal">
         我是张珈瑜，苏州大学 2026 级人工智能专业。这个网站记录的不是「我装过哪些软件」，
-        而是我用 Trae CN、千问、豆包真实跑通的三类任务：自动生成 Python 笔记并多端归档、
-        用 Vibe Coding 做出能用的小工具，以及一次覆盖 8 个场景的 AI Agent 横评。
+        而是我用 Trae CN、千问、豆包真实跑通的三类任务——自动生成 Python 笔记并多端归档、
+        用 Vibe Coding 做出能用的小工具、一次覆盖 8 个场景的 AI Agent 横评，
+        外加一个从零手写的 MLP 决策边界演示。
       </p>
       <div class="hero-actions reveal">
         <a class="btn btn-primary" href="#works">查看作品 ↓</a>
         <a class="btn btn-ghost" href="agent-review.html">AI Agent 横评 →</a>
       </div>
       <div class="hero-stats reveal">
-        <div class="hero-stat"><b>03</b><span>实践板块</span></div>
+        <div class="hero-stat"><b>04</b><span>实践板块</span></div>
         <div class="hero-stat"><b>08</b><span>真实使用场景</span></div>
         <div class="hero-stat"><b>01</b><span>自建自动化流水线</span></div>
         <div class="hero-stat"><b>100%</b><span>亲手跑通</span></div>
@@ -63,7 +64,7 @@
       <div class="section-head reveal">
         <span class="eyebrow">Works · 作品</span>
         <h2>不是「用过」，是「跑通过」</h2>
-        <p>三个板块，对应三种能力：把重复劳动自动化、把想法变成能运行的程序、把工具体验沉淀成可复用的判断。</p>
+        <p>四个板块，对应四种能力：把重复劳动自动化、把想法变成能运行的程序、把工具体验沉淀成可复用的判断，以及把算法的训练过程画出来。</p>
       </div>
 
       <!-- 作品 01 -->
@@ -156,10 +157,33 @@ edges = cv2.Canny(gray, <span class="s">50</span>, <span class="s">150</span>)  
           <a class="work-link" href="agent-review.html">阅读完整横评 <span aria-hidden="true">→</span></a>
         </div>
       </article>
+      <!-- 作品 04 -->
+      <article class="work reveal">
+        <div class="work-media">
+          <span class="no">04 / EXPERIMENT</span>
+          <img
+            src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Dark%20abstract%20machine%20learning%20visualization%2C%20a%20glowing%20white%20curved%20decision%20boundary%20separating%20warm%20red%20and%20cool%20blue%20particle%20clusters%20on%20a%20deep%20navy%20grid%2C%20soft%20cyan%20light%2C%20minimalist%203D%20render%2C%20no%20text&image_size=landscape_4_3"
+            alt="MLP 决策边界可视化示意图" loading="lazy" />
+        </div>
+        <div class="work-body">
+          <h3>MLP 学习参数可视化</h3>
+          <p>手写一个 2 → 12 → 1 的多层感知机，把训练过程摊开来看：每训练一轮，画布上的决策边界就挪动一点，直到把红蓝两类点彻底分开。</p>
+          <ul class="work-points">
+            <li>双半月形与异或两套数据集，均为线性不可分，单层感知机无解</li>
+            <li>前向传播、反向传播、Adam 优化器全部手写，不依赖任何框架</li>
+            <li>Loss 曲线实时绘制，可暂停、单步推进，逐轮观察边界如何弯折</li>
+          </ul>
+          <div class="tags">
+            <span class="tag">Canvas</span>
+            <span class="tag">反向传播</span>
+            <span class="tag">Adam</span>
+            <span class="tag">数据可视化</span>
+          </div>
+          <a class="work-link" href="mlp.html">打开交互演示 <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
     </div>
   </section>
-
-  <!-- ============================ 横评摘要 ============================ -->
   <section class="block" id="review">
     <div class="wrap">
       <div class="section-head reveal">
@@ -240,7 +264,7 @@ edges = cv2.Canny(gray, <span class="s">50</span>, <span class="s">150</span>)  
         <div class="reveal">
           <p>我是<strong>张珈瑜</strong>，苏州大学 2026 级人工智能专业。比起记住 API，我更喜欢把一件事从头到尾跑通：需求怎么描述、AI 给的第一版哪里会错、本机环境怎么配、最后怎么让它稳定地每天替我干活。</p>
           <p>这个站里的三个板块，都是这样磨出来的。笔记流水线解决的是<strong>重复劳动</strong>，小工具解决的是<strong>从想法到可运行</strong>，横评解决的则是<strong>判断力</strong>——知道什么任务该交给什么工具，比会用一个工具更重要。</p>
-          <p>接下来想把 MLP 训练过程、决策边界这些可视化继续做深，也欢迎交流。</p>
+          <p>最近又把神经网络「看不见的训练过程」画了出来——手写 MLP 与决策边界动画，算是这个站里唯一一个纯算法的作品。接下来想继续沿着这条线做可视化。</p>
           <div class="chips">
             <span class="chip">Python</span>
             <span class="chip">HTML / CSS / JS</span>

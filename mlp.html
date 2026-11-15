@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MLP 学习参数可视化 · 决策边界训练动画</title>
+<style>
+  /* ============================================================
+     页面基础样式（深色科技风，突出红蓝两类数据）
+     ============================================================ */
+  :root {
+    --bg: #070b15;
+    --panel: #0e1626;
+    --panel-2: #0a1120;
+    --line: rgba(120, 160, 255, 0.14);
+    --text: #e9eefb;
+    --muted: #8b9cbb;
+    --blue: #3884ff;
+    --red: #ff526c;
+    --accent: #5ee1c1;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 背景的两团柔光，让深色页面不显得死板 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20% -10% auto -10%;
+    height: 70vh;
+    background:
+      radial-gradient(40% 50% at 20% 20%, rgba(56, 132, 255, 0.16), transparent 70%),
+      radial-gradient(35% 45% at 80% 10%, rgba(255, 82, 108, 0.12), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 28px 24px 40px;
+  }
+
+  header { margin-bottom: 20px; }
+
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    letter-spacing: 0.5px;
+  }
+
+  header h1 span {
+    background: linear-gradient(90deg, #7dd3fc, #5ee1c1 55%, #ffd479);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  /* 三栏布局：控制台 / 决策边界 / Loss 曲线 */
+  .layout {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 1fr) 348px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .panel {
+    background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 18px 45px -30px rgba(0, 0, 0, 0.9);
+  }
+
+  .panel-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    color: #c7d5f0;
+    margin-bottom: 12px;
+  }
+
+  .panel-title .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    background: rgba(94, 225, 193, 0.1);
+    border: 1px solid rgba(94, 225, 193, 0.28);
+    border-radius: 999px;
+    padding: 3px 9px;
+  }
+
+  /* ---------- 控制项 ---------- */
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .field-label b {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* 分段选择按钮（数据集切换） */
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    padding: 8px 4px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: 0.18s;
+    font-family: inherit;
+  }
+
+  .seg button:hover { color: var(--text); }
+
+  .seg button.active {
+    background: linear-gradient(180deg, rgba(56, 132, 255, 0.35), rgba(56, 132, 255, 0.16));
+    color: #dbe8ff;
+    box-shadow: inset 0 0 0 1px rgba(120, 170, 255, 0.35);
+  }
+
+  /* 滑杆 */
+  input[type="range"] {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #eaf2ff;
+    border: 2px solid #3884ff;
+    box-shadow: 0 0 12px rgba(56, 132, 255, 0.75);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #eaf2ff;
+    border: 2px solid #3884ff;
+  }
+
+  /* 按钮组 */
+  .btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: 0.18s;
+  }
+
+  .btn:hover { background: rgba(255, 255, 255, 0.075); }
+  .btn:active { transform: translateY(1px); }
+
+  .btn.primary {
+    grid-column: span 2;
+    background: linear-gradient(180deg, rgba(94, 225, 193, 0.28), rgba(94, 225, 193, 0.12));
+    border-color: rgba(94, 225, 193, 0.35);
+    color: #d9fff6;
+    font-weight: 600;
+  }
+
+  /* ---------- 网络结构说明 ---------- */
+  .net {
+    margin-top: 4px;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(56, 132, 255, 0.06);
+    border: 1px solid rgba(120, 170, 255, 0.16);
+    font-size: 12px;
+    line-height: 1.7;
+    color: #b9c8e6;
+  }
+
+  .net .row { display: flex; justify-content: space-between; gap: 8px; }
+  .net .row span:last-child { font-family: var(--mono); color: #e7f0ff; }
+  .net .arrow { color: #5ee1c1; }
+
+  /* ---------- 决策边界画布 ---------- */
+  .canvas-box {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(120, 170, 255, 0.18);
+    background: #060a13;
+  }
+
+  #bd {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  /* ---------- Loss 曲线 ---------- */
+  #loss {
+    display: block;
+    width: 100%;
+    height: 208px;
+  }
+
+  /* ---------- 统计数值 ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .stat {
+    padding: 10px 11px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+  }
+
+  .stat .k {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.4px;
+  }
+
+  .stat .v {
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 17px;
+    color: #eaf2ff;
+  }
+
+  .stat .v.good { color: #5ee1c1; }
+  .stat .v.warn { color: #ffd479; }
+
+  /* ---------- 底部说明 ---------- */
+  .notes {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .note {
+    padding: 13px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.028);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    line-height: 1.65;
+    color: #a9b8d6;
+  }
+
+  .note h3 {
+    margin: 0 0 5px;
+    font-size: 12.5px;
+    color: #dfe9fb;
+    font-weight: 600;
+  }
+
+  .note code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #ffd479;
+    background: rgba(255, 212, 121, 0.09);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  footer {
+    margin-top: 18px;
+    font-size: 11.5px;
+    color: #5f6f8d;
+    text-align: center;
+    line-height: 1.7;
+  }
+
+  /* 响应式：窄屏改为上下堆叠 */
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: 1fr; }
+    .notes { grid-template-columns: 1fr 1fr; }
+    #bd { max-width: 560px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a href="index.html" style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#8b9cbb;text-decoration:none;padding:6px 13px;border:1px solid rgba(120,160,255,0.18);border-radius:999px;margin-bottom:16px;transition:0.2s">
+    ← 返回作品站
+  </a>
+  <header>
+    <h1>MLP 学习参数可视化 <span>· 决策边界训练动画</span></h1>
+    <p>第二篇 15 节作业：用纯 JavaScript 手写一个多层感知机（MLP），观察它如何随着训练轮数一步步把红蓝两类点分开。</p>
+  </header>
+
+  <div class="layout">
+    <!-- ============ 左：控制台 ============ -->
+    <aside class="panel">
+      <div class="panel-title">训练控制台</div>
+
+      <div class="field">
+        <div class="field-label"><span>数据集</span></div>
+        <div class="seg" id="segDataset">
+          <button class="active" data-dataset="moons">双半月形</button>
+          <button data-dataset="xor">异或 XOR</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label"><span>隐藏层神经元</span><b id="outHidden">12</b></div>
+        <input type="range" id="rngHidden" min="2" max="32" step="1" value="12" />
+      </div>
+
+      <div class="field">
+        <div class="field-label"><span>学习率 lr</span><b id="outLr">0.080</b></div>
+        <input type="range" id="rngLr" min="1" max="30" step="1" value="8" />
+      </div>
+
+      <div class="field">
+        <div class="field-label"><span>动画速度（每帧轮数）</span><b id="outSpeed">3</b></div>
+        <input type="range" id="rngSpeed" min="1" max="15" step="1" value="3" />
+      </div>
+
+      <div class="field">
+        <div class="btns">
+          <button class="btn primary" id="btnPlay">暂停训练</button>
+          <button class="btn" id="btnStep">单步 +1</button>
+          <button class="btn" id="btnReset">重新开始</button>
+        </div>
+      </div>
+
+      <div class="net">
+        <div class="row"><span>网络结构</span><span>2 <span class="arrow">→</span> <em id="netH">12</em> <span class="arrow">→</span> 1</span></div>
+        <div class="row"><span>激活函数</span><span>ReLU / Sigmoid</span></div>
+        <div class="row"><span>损失函数</span><span>BCE</span></div>
+        <div class="row"><span>优化器</span><span>Adam</span></div>
+        <div class="row"><span>参数量</span><span id="netParams">49</span></div>
+      </div>
+    </aside>
+
+    <!-- ============ 中：决策边界动画 ============ -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>决策边界（模型划分的区域）</span>
+        <span class="badge" id="epochBadge">Epoch 0 / 1200</span>
+      </div>
+      <div class="canvas-box">
+        <canvas id="bd"></canvas>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#ff526c"></i>类别 1（红点）</span>
+        <span><i class="dot" style="background:#3884ff"></i>类别 0（蓝点）</span>
+        <span style="margin-left:auto">中线为 <code>p = 0.5</code> 的分界</span>
+      </div>
+    </section>
+
+    <!-- ============ 右：Loss 曲线 + 指标 ============ -->
+    <section class="panel">
+      <div class="panel-title"><span>训练损失 Loss</span><span class="badge" id="lossBadge">—</span></div>
+      <canvas id="loss"></canvas>
+      <div class="stats">
+        <div class="stat"><div class="k">当前轮数</div><div class="v" id="statEpoch">0</div></div>
+        <div class="stat"><div class="k">当前 Loss</div><div class="v" id="statLoss">—</div></div>
+        <div class="stat"><div class="k">训练准确率</div><div class="v" id="statAcc">—</div></div>
+        <div class="stat"><div class="k">参数量</div><div class="v" id="statParams">49</div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ 底部：知识点说明 ============ -->
+  <div class="notes">
+    <div class="note">
+      <h3>① 数据集</h3>
+      双半月形：两条互相咬合的弧线；异或：四个团簇，对角同色。两者都<strong>线性不可分</strong>，单层感知机无法解决。
+    </div>
+    <div class="note">
+      <h3>② 模型</h3>
+      输入 2 维 → 隐层 <span id="noteH">12</span> 个 ReLU 神经元 → 输出 1 个 Sigmoid 概率。手写前向传播与反向传播，不依赖任何框架。
+    </div>
+    <div class="note">
+      <h3>③ 损失与优化</h3>
+      <code>BCE</code> 二元交叉熵衡量预测概率与真实标签的差距，Adam 根据梯度的一阶、二阶动量自适应调整每一步的步长。
+    </div>
+    <div class="note">
+      <h3>④ 怎么看动画</h3>
+      背景色是模型输出的概率场：蓝 → 更确信是类别 0，红 → 更确信是类别 1。训练越久，白线（p=0.5）越弯，直到把两类点完全包住。
+    </div>
+  </div>
+
+  <footer>
+    纯前端实现 · 无任何第三方库 · 代码中包含详细中文注释，可直接放到 GitHub Pages 展示
+  </footer>
+</div>
+
+<script>
+/* ============================================================================
+ * 0. 全局配置
+ * ==========================================================================*/
+const CFG = {
+  maxEpochs: 1200,   // 训练总轮数：动画的时间轴长度
+  view: 1.25,        // 画布对应的数据坐标范围 [-view, view]
+  grid: 128          // 决策边界概率场的网格分辨率（越大越细腻，也越吃性能）
+};
+
+/* ============================================================================
+ * 1. 小工具
+ * ==========================================================================*/
+const $ = (id) => document.getElementById(id);
+
+// 标准正态分布随机数（Box-Muller 变换），用来给数据点加噪声
+function gauss() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+// 把坐标整体缩放，使最大绝对值为 1.05，保证数据能落在画布可视范围内
+function normalize(pts) {
+  let m = 0;
+  for (const p of pts) m = Math.max(m, Math.abs(p[0]), Math.abs(p[1]));
+  const s = 1.05 / m;
+  for (const p of pts) { p[0] *= s; p[1] *= s; }
+  return pts;
+}
+
+/* ============================================================================
+ * 2. 数据集生成
+ *    - moons：两个交错的半月形（类似 sklearn 的 make_moons），线性不可分
+ *    - xor  ：异或问题，四团高斯点，对角同标签
+ * ==========================================================================*/
+
+// 双半月形：一个上凸弧 + 一个下凹弧，互相咬合
+function genMoons(n, noise) {
+  const pts = [];
+  const half = Math.floor(n / 2);
+  // 上半月：圆心在原点，角度 0 → π
+  for (let i = 0; i < half; i++) {
+    const t = Math.PI * i / (half - 1);
+    pts.push([Math.cos(t) + noise * gauss(), Math.sin(t) + noise * gauss(), 1]);
+  }
+  // 下半月：整体右移并下移 0.5，角度仍然是 0 → π，得到互补的凹形
+  for (let i = 0; i < half; i++) {
+    const t = Math.PI * i / (half - 1);
+    pts.push([1 - Math.cos(t) + noise * gauss(), 0.5 - Math.sin(t) + noise * gauss(), 0]);
+  }
+  return normalize(pts);
+}
+
+// 异或：四个团簇，标签 = x 与 y 是否同号（同号 → 类别 1）
+function genXOR(n, noise) {
+  const centers = [
+    [-0.55, -0.55, 0],
+    [-0.55,  0.55, 1],
+    [ 0.55, -0.55, 1],
+    [ 0.55,  0.55, 0]
+  ];
+  const per = Math.floor(n / 4);
+  const pts = [];
+  for (const [cx, cy, label] of centers) {
+    for (let i = 0; i < per; i++) {
+      pts.push([cx + noise * gauss(), cy + noise * gauss(), label]);
+    }
+  }
+  return normalize(pts);
+}
+
+// 统一成模型训练需要的扁平数组：X 形状 [N,2]，Y 形状 [N]
+function buildDataset(kind) {
+  const raw = kind === 'xor' ? genXOR(400, 0.16) : genMoons(400, 0.09);
+  const X = new Float64Array(raw.length * 2);
+  const Y = new Float64Array(raw.length);
+  for (let i = 0; i < raw.length; i++) {
+    X[i * 2] = raw[i][0];
+    X[i * 2 + 1] = raw[i][1];
+    Y[i] = raw[i][2];
+  }
+  return { X, Y, n: raw.length, points: raw };
+}
+
+/* ============================================================================
+ * 3. MLP 模型（2 → H(ReLU) → 1(Sigmoid)，全部手写）
+ *
+ *    前向：  z1 = X·W1 + b1 ,  a1 = ReLU(z1) ,  z2 = a1·W2 + b2 ,  p = σ(z2)
+ *    损失：  BCE = -mean( y·log p + (1-y)·log(1-p) )
+ *    反向：  dz2 = (p - y) / N
+ *            dW2 = a1ᵀ·dz2 ,  db2 = Σdz2
+ *            dz1 = (dz2·W2ᵀ) ⊙ 1[z1 > 0]
+ *            dW1 = Xᵀ·dz1  ,  db1 = Σdz1
+ *    更新：  Adam
+ * ==========================================================================*/
+class MLP {
+  constructor(hidden) {
+    const H = hidden;
+    this.H = H;
+
+    // W1 形状 [2, H]，按列优先存放：W1[j] 是 x0 的权重，W1[H + j] 是 x1 的权重
+    this.W1 = new Float64Array(2 * H);
+    this.b1 = new Float64Array(H);
+    // W2 形状 [H]，b2 是一个标量（用长度 1 的数组方便统一处理）
+    this.W2 = new Float64Array(H);
+    this.b2 = new Float64Array(1);
+
+    // He 初始化：为 ReLU 设计，标准差取 sqrt(2 / fan_in)，避免深层网络信号坍缩
+    const s1 = Math.sqrt(2 / 2);
+    const s2 = Math.sqrt(2 / H);
+    for (let i = 0; i < this.W1.length; i++) this.W1[i] = gauss() * s1;
+    for (let i = 0; i < H; i++) this.W2[i] = gauss() * s2;
+
+    // Adam 需要为每个参数维护一阶动量 m 与二阶动量 v
+    this.mW1 = new Float64Array(2 * H); this.vW1 = new Float64Array(2 * H);
+    this.mb1 = new Float64Array(H);     this.vb1 = new Float64Array(H);
+    this.mW2 = new Float64Array(H);     this.vW2 = new Float64Array(H);
+    this.mb2 = new Float64Array(1);     this.vb2 = new Float64Array(1);
+    this.t = 0; // Adam 的步数计数
+
+    // 反向传播用的临时缓冲区（按需扩容，避免每轮都重新分配内存）
+    this._N = -1;
+  }
+
+  // 预估缓冲区，N 是样本数
+  _ensureBuffers(N) {
+    if (this._N === N) return;
+    const H = this.H;
+    this._N = N;
+    this.z1 = new Float64Array(N * H);
+    this.a1 = new Float64Array(N * H);
+    this.p  = new Float64Array(N);
+    this.dz2 = new Float64Array(N);
+    this.da1 = new Float64Array(N * H);
+    this.dz1 = new Float64Array(N * H);
+    this.gW1 = new Float64Array(2 * H);
+    this.gb1 = new Float64Array(H);
+    this.gW2 = new Float64Array(H);
+    this.gb2 = new Float64Array(1);
+  }
+
+  // 单个样本的预测概率（画决策边界和算准确率时用，避免额外分配）
+  predict(x0, x1) {
+    const H = this.H;
+    let s = this.b2[0];
+    for (let j = 0; j < H; j++) {
+      const z = this.b1[j] + x0 * this.W1[j] + x1 * this.W1[H + j];
+      if (z > 0) s += z * this.W2[j]; // ReLU：负值截断为 0，自然被跳过
+    }
+    return 1 / (1 + Math.exp(-s)); // Sigmoid
+  }
+
+  // 训练一整轮（全批量梯度下降），返回该轮的平均 BCE 损失
+  trainEpoch(X, Y, N, lr) {
+    const H = this.H;
+    this._ensureBuffers(N);
+    const { z1, a1, p } = this;
+
+    /* ---------------- 前向传播 ---------------- */
+    for (let n = 0; n < N; n++) {
+      const x0 = X[n * 2], x1 = X[n * 2 + 1];
+      const base = n * H;
+      let s = this.b2[0];
+      for (let j = 0; j < H; j++) {
+        const z = this.b1[j] + x0 * this.W1[j] + x1 * this.W1[H + j];
+        z1[base + j] = z;
+        const a = z > 0 ? z : 0;     // ReLU
+        a1[base + j] = a;
+        s += a * this.W2[j];
+      }
+      p[n] = 1 / (1 + Math.exp(-s));  // Sigmoid → 属于类别 1 的概率
+    }
+
+    /* ---------------- 计算 BCE 损失 ---------------- */
+    let loss = 0;
+    for (let n = 0; n < N; n++) {
+      const t = Y[n];
+      const q = Math.min(Math.max(p[n], 1e-7), 1 - 1e-7); // 防止 log(0)
+      loss += -(t * Math.log(q) + (1 - t) * Math.log(1 - q));
+    }
+    loss /= N;
+
+    /* ---------------- 反向传播 ---------------- */
+    const { dz2, da1, dz1, gW1, gb1, gW2, gb2 } = this;
+
+    // 输出层梯度：sigmoid + BCE 的经典结论 dp 后化简为 (p - y) / N
+    for (let n = 0; n < N; n++) dz2[n] = (p[n] - Y[n]) / N;
+
+    gW2.fill(0); gb2[0] = 0;
+    for (let n = 0; n < N; n++) {
+      const d = dz2[n];
+      const base = n * H;
+      for (let j = 0; j < H; j++) {
+        gW2[j] += a1[base + j] * d;  // dW2 = a1ᵀ·dz2
+        da1[base + j] = d * this.W2[j]; // 梯度回传到隐藏层
+      }
+      gb2[0] += d;
+    }
+
+    gW1.fill(0); gb1.fill(0);
+    for (let n = 0; n < N; n++) {
+      const x0 = X[n * 2], x1 = X[n * 2 + 1];
+      const base = n * H;
+      for (let j = 0; j < H; j++) {
+        // ReLU 的导数：z > 0 时为 1，否则为 0
+        const d = z1[base + j] > 0 ? da1[base + j] : 0;
+        dz1[base + j] = d;
+        gW1[j] += x0 * d;       // dW1(x0 部分)
+        gW1[H + j] += x1 * d;   // dW1(x1 部分)
+        gb1[j] += d;
+      }
+    }
+
+    /* ---------------- Adam 参数更新 ---------------- */
+    this.t += 1;
+    const b1c = 1 - Math.pow(0.9, this.t);    // 一阶动量的偏差修正
+    const b2c = 1 - Math.pow(0.999, this.t);  // 二阶动量的偏差修正
+
+    const apply = (P, G, M, V) => {
+      for (let i = 0; i < P.length; i++) {
+        M[i] = 0.9 * M[i] + 0.1 * G[i];
+        V[i] = 0.999 * V[i] + 0.001 * G[i] * G[i];
+        const mHat = M[i] / b1c;
+        const vHat = V[i] / b2c;
+        P[i] -= lr * mHat / (Math.sqrt(vHat) + 1e-8);
+      }
+    };
+    apply(this.W1, gW1, this.mW1, this.vW1);
+    apply(this.b1, gb1, this.mb1, this.vb1);
+    apply(this.W2, gW2, this.mW2, this.vW2);
+    apply(this.b2, gb2, this.mb2, this.vb2);
+
+    return loss;
+  }
+
+  // 把画布网格上每个点的预测概率算出来，用于绘制背景色块
+  probabilityField(out, GW, GH, view) {
+    const H = this.H;
+    for (let gy = 0; gy < GH; gy++) {
+      // 屏幕 y 轴向下，数据 y 轴向上，这里做一次翻转
+      const y = view - (gy + 0.5) / GH * 2 * view;
+      for (let gx = 0; gx < GW; gx++) {
+        const x = -view + (gx + 0.5) / GW * 2 * view;
+        let s = this.b2[0];
+        for (let j = 0; j < H; j++) {
+          const z = this.b1[j] + x * this.W1[j] + y * this.W1[H + j];
+          if (z > 0) s += z * this.W2[j];
+        }
+        out[gy * GW + gx] = 1 / (1 + Math.exp(-s));
+      }
+    }
+  }
+}
+
+/* ============================================================================
+ * 4. 应用状态
+ * ==========================================================================*/
+const state = {
+  dataset: 'moons',   // 当前数据集
+  hidden: 12,         // 隐藏层神经元数量
+  lr: 0.08,           // 学习率
+  speed: 3,           // 每帧训练的轮数
+  running: true,      // 是否正在训练
+  epoch: 0,           // 已训练轮数
+  loss: NaN,          // 当前损失
+  acc: 0,             // 训练集准确率
+  losses: [],         // 每轮损失，用于画曲线
+  mlp: null,
+  data: null
+};
+
+/* ============================================================================
+ * 5. 画布准备
+ * ==========================================================================*/
+const bdCanvas = $('bd');
+const bdCtx = bdCanvas.getContext('2d');
+const lossCanvas = $('loss');
+const lossCtx = lossCanvas.getContext('2d');
+
+// 离屏小画布：先在低分辨率网格上算概率，再放大贴到主画布，边缘自然柔和
+const gridCanvas = document.createElement('canvas');
+gridCanvas.width = CFG.grid;
+gridCanvas.height = CFG.grid;
+const gridCtx = gridCanvas.getContext('2d');
+const gridImage = gridCtx.createImageData(CFG.grid, CFG.grid);
+const field = new Float32Array(CFG.grid * CFG.grid);
+
+// 概率 → 颜色 的查找表（0 是蓝色类别 0，255 是红色类别 1，中间是白色分界线）
+const LUT = new Uint8Array(256 * 3);
+(function buildLUT() {
+  const c0 = [34, 88, 178];  // 类别 0 的底色（偏深蓝，避免和散点抢眼）
+  const c1 = [178, 46, 74];  // 类别 1 的底色（偏深红）
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255;
+    let r = c0[0] + (c1[0] - c0[0]) * t;
+    let g = c0[1] + (c1[1] - c0[1]) * t;
+    let b = c0[2] + (c1[2] - c0[2]) * t;
+    // 在 p ≈ 0.5 附近提亮，画出一条清晰的白色决策边界
+    const edge = Math.max(0, 1 - Math.abs(t - 0.5) / 0.028);
+    r += (245 - r) * edge * 0.9;
+    g += (250 - g) * edge * 0.9;
+    b += (255 - b) * edge * 0.9;
+    LUT[i * 3] = r; LUT[i * 3 + 1] = g; LUT[i * 3 + 2] = b;
+  }
+})();
+
+// 把画布尺寸对齐到屏幕像素比，避免高分屏模糊；返回 CSS 像素尺寸
+function fitCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth;
+  const h = cv.clientHeight;
+  if (!w || !h) return null;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { w, h, ctx };
+}
+
+// 数据坐标 → 画布像素坐标
+function toPixel(x, y, w, h) {
+  const v = CFG.view;
+  return [(x / v * 0.5 + 0.5) * w, (0.5 - y / v * 0.5) * h];
+}
+
+/* ============================================================================
+ * 6. 绘制：决策边界
+ * ==========================================================================*/
+function drawBoundary() {
+  const fit = fitCanvas(bdCanvas);
+  if (!fit) return;
+  const { w, h, ctx } = fit;
+
+  /* ---- 6.1 计算概率场并生成低分辨率图片 ---- */
+  state.mlp.probabilityField(field, CFG.grid, CFG.grid, CFG.view);
+  const data = gridImage.data;
+  for (let i = 0; i < field.length; i++) {
+    // 概率量化为 0~255 的索引，查表得到颜色
+    const idx = Math.min(255, Math.max(0, Math.round(field[i] * 255)));
+    data[i * 4]     = LUT[idx * 3];
+    data[i * 4 + 1] = LUT[idx * 3 + 1];
+    data[i * 4 + 2] = LUT[idx * 3 + 2];
+    data[i * 4 + 3] = 255;
+  }
+  gridCtx.putImageData(gridImage, 0, 0);
+
+  /* ---- 6.2 放大贴到主画布（开启平滑，得到渐变过渡） ---- */
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(gridCanvas, 0, 0, w, h);
+
+  /* ---- 6.3 绘制坐标参考线 ---- */
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.lineWidth = 1;
+  for (const g of [-0.5, 0, 0.5]) {
+    const [px] = toPixel(g, 0, w, h);
+    const [, py] = toPixel(0, g, w, h);
+    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+  }
+  ctx.restore();
+
+  /* ---- 6.4 绘制数据散点 ---- */
+  for (const p of state.data.points) {
+    const [px, py] = toPixel(p[0], p[1], w, h);
+    ctx.beginPath();
+    ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = p[2] ? '#ff526c' : '#3884ff';
+    ctx.fill();
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(6,10,19,0.9)';
+    ctx.stroke();
+  }
+}
+
+/* ============================================================================
+ * 7. 绘制：Loss 曲线
+ * ==========================================================================*/
+function drawLoss() {
+  const fit = fitCanvas(lossCanvas);
+  if (!fit) return;
+  const { w, h, ctx } = fit;
+
+  const padL = 40, padR = 14, padT = 14, padB = 26;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const yMax = 0.9;                       // 损失固定显示 0 ~ 0.9（BCE 初始约 0.693）
+  const maxE = CFG.maxEpochs;
+
+  ctx.clearRect(0, 0, w, h);
+
+  /* ---- 7.1 网格与坐标刻度 ---- */
+  ctx.font = '11px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+  ctx.fillStyle = 'rgba(139,156,187,0.85)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.lineWidth = 1;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+
+  for (let i = 0; i <= 4; i++) {
+    const val = yMax * i / 4;
+    const y = padT + plotH - (val / yMax) * plotH;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + plotW, y);
+    ctx.stroke();
+    ctx.fillText(val.toFixed(2), padL - 8, y);
+  }
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (const e of [0, maxE / 2, maxE]) {
+    const x = padL + (e / maxE) * plotW;
+    ctx.fillText(String(e), x, padT + plotH + 7);
+  }
+
+  /* ---- 7.2 损失曲线 ---- */
+  const n = state.losses.length;
+  if (n > 0) {
+    const xAt = (i) => padL + (i / (maxE - 1)) * plotW;
+    const yAt = (loss) => padT + plotH - (Math.min(loss, yMax) / yMax) * plotH;
+
+    // 曲线下方的渐变填充，让下降趋势更直观
+    const fill = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+    fill.addColorStop(0, 'rgba(94,225,193,0.30)');
+    fill.addColorStop(1, 'rgba(94,225,193,0)');
+    ctx.beginPath();
+    ctx.moveTo(xAt(0), padT + plotH);
+    for (let i = 0; i < n; i++) ctx.lineTo(xAt(i), yAt(state.losses[i]));
+    ctx.lineTo(xAt(n - 1), padT + plotH);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+
+    // 曲线本体
+    const stroke = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
+    stroke.addColorStop(0, '#5ee1c1');
+    stroke.addColorStop(1, '#7dd3fc');
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = xAt(i), y = yAt(state.losses[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = stroke;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // 当前点的高亮小圆点
+    const cx = xAt(n - 1), cy = yAt(state.losses[n - 1]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#eaf2ff';
+    ctx.fill();
+  }
+
+  /* ---- 7.3 坐标轴标题 ---- */
+  ctx.fillStyle = 'rgba(139,156,187,0.7)';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('Loss', 6, 2);
+  ctx.textAlign = 'right';
+  ctx.fillText('Epoch', w - 8, h - 14);
+}
+
+/* ============================================================================
+ * 8. 指标面板
+ * ==========================================================================*/
+function updateStats() {
+  $('epochBadge').textContent = `Epoch ${state.epoch} / ${CFG.maxEpochs}`;
+  $('statEpoch').textContent = String(state.epoch);
+
+  const lossEl = $('statLoss');
+  if (Number.isFinite(state.loss)) {
+    lossEl.textContent = state.loss.toFixed(4);
+    lossEl.className = 'v ' + (state.loss < 0.15 ? 'good' : state.loss < 0.4 ? 'warn' : '');
+  } else {
+    lossEl.textContent = '—';
+    lossEl.className = 'v';
+  }
+
+  const accEl = $('statAcc');
+  accEl.textContent = state.epoch > 0 ? (state.acc * 100).toFixed(1) + '%' : '—';
+  accEl.className = 'v ' + (state.acc > 0.95 ? 'good' : state.acc > 0.8 ? 'warn' : '');
+
+  $('lossBadge').textContent = state.epoch === 0
+    ? '未开始'
+    : state.epoch >= CFG.maxEpochs ? '训练完成' : '训练中…';
+}
+
+/* ============================================================================
+ * 9. 训练流程
+ * ==========================================================================*/
+
+// 一轮训练 + 记录指标
+function trainOneEpoch() {
+  const { X, Y, n } = state.data;
+  const loss = state.mlp.trainEpoch(X, Y, n, state.lr);
+  state.losses.push(loss);
+  state.loss = loss;
+  state.epoch++;
+
+  // 每 5 轮统计一次准确率即可（省算力，肉眼看不出差别）
+  if (state.epoch % 5 === 0 || state.epoch === CFG.maxEpochs) {
+    let correct = 0;
+    for (let i = 0; i < n; i++) {
+      const p = state.mlp.predict(X[i * 2], X[i * 2 + 1]);
+      if ((p > 0.5 ? 1 : 0) === Y[i]) correct++;
+    }
+    state.acc = correct / n;
+  }
+}
+
+// 重置训练（keepData 为 true 时保留当前数据点，只重新初始化模型）
+function resetTraining(keepData = false) {
+  if (!keepData || !state.data) state.data = buildDataset(state.dataset);
+  state.mlp = new MLP(state.hidden);
+  state.epoch = 0;
+  state.loss = NaN;
+  state.acc = 0;
+  state.losses = [];
+  state.running = true;
+  syncPlayButton();
+  updateStats();
+  $('netH').textContent = String(state.hidden);
+  $('noteH').textContent = String(state.hidden);
+  const params = 2 * state.hidden + state.hidden + state.hidden + 1;
+  $('netParams').textContent = String(params);
+  $('statParams').textContent = String(params);
+}
+
+// 播放 / 暂停按钮的文案同步
+function syncPlayButton() {
+  $('btnPlay').textContent = state.running ? '暂停训练' : '继续训练';
+}
+
+/* ============================================================================
+ * 10. 主循环：每一帧推进若干轮训练，然后重绘
+ * ==========================================================================*/
+function frame() {
+  if (state.running) {
+    for (let k = 0; k < state.speed && state.epoch < CFG.maxEpochs; k++) {
+      trainOneEpoch();
+    }
+    if (state.epoch >= CFG.maxEpochs) {
+      state.running = false;
+      syncPlayButton();
+    }
+  }
+  drawBoundary();
+  drawLoss();
+  updateStats();
+  requestAnimationFrame(frame);
+}
+
+/* ============================================================================
+ * 11. 控件事件绑定
+ * ==========================================================================*/
+
+// 数据集切换：必须重建数据，所以不保留旧数据
+$('segDataset').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-dataset]');
+  if (!btn || btn.dataset.dataset === state.dataset) return;
+  state.dataset = btn.dataset.dataset;
+  [...$('segDataset').children].forEach((b) => b.classList.toggle('active', b === btn));
+  resetTraining(false);
+});
+
+// 隐藏层神经元数量：保留数据点，只重建模型
+$('rngHidden').addEventListener('input', (e) => {
+  state.hidden = Number(e.target.value);
+  $('outHidden').textContent = String(state.hidden);
+  resetTraining(true);
+});
+
+// 学习率：热更新，下一次参数更新就生效（不打断训练，方便对比收敛速度）
+$('rngLr').addEventListener('input', (e) => {
+  state.lr = Number(e.target.value) / 100; // 滑杆 1~30 对应 0.01~0.30
+  $('outLr').textContent = state.lr.toFixed(3);
+});
+
+// 动画速度
+$('rngSpeed').addEventListener('input', (e) => {
+  state.speed = Number(e.target.value);
+  $('outSpeed').textContent = String(state.speed);
+});
+
+// 播放 / 暂停
+$('btnPlay').addEventListener('click', () => {
+  // 已经训练到最后一轮时，点按钮相当于从头再来
+  if (state.epoch >= CFG.maxEpochs) { resetTraining(true); return; }
+  state.running = !state.running;
+  syncPlayButton();
+});
+
+// 单步：暂停后手动推进一轮，便于一帧一帧观察边界变化
+$('btnStep').addEventListener('click', () => {
+  state.running = false;
+  syncPlayButton();
+  if (state.epoch < CFG.maxEpochs) trainOneEpoch();
+});
+
+// 重新开始：数据与模型全部重置
+$('btnReset').addEventListener('click', () => resetTraining(false));
+
+/* ============================================================================
+ * 12. 启动
+ * ==========================================================================*/
+resetTraining(false);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
