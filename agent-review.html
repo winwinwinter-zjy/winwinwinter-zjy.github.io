@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Agent 工具横评 · 张珈瑜</title>
+<meta name="description" content="Trae CN、千问、豆包三款 AI Agent 的真实使用横评：六维评分、8 个场景速查表与结论。" />
+<meta name="theme-color" content="#060a14" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235ee1c1'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-size='30' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%2306121c'%3EZ%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<canvas id="net"></canvas>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="index.html">
+      <span class="logo-mark">ZJY</span>
+      <span class="logo-text">张珈瑜<small>AI AGENT PRACTICE</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html#works">作品</a>
+      <a href="#score">六维评分</a>
+      <a href="#matrix">场景速查</a>
+      <a href="#verdict">结论</a>
+    </nav>
+    <a class="nav-cta" href="index.html">返回首页 ←</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ============================ 标题区 ============================ -->
+  <section class="sub-hero">
+    <div class="wrap">
+      <span class="eyebrow reveal">Review · 横评</span>
+      <h1 class="reveal">同一批任务，<br />丢给三款 AI 会怎样？</h1>
+      <p class="reveal">
+        Trae CN、千问、豆包——我把学习与生活里最常出现的 8 个需求原样交给它们，
+        记录第一版能不能用、要返工几次。这不是跑分，是一份「该找谁」的速查表。
+      </p>
+      <div class="hero-stats reveal" style="max-width:640px;margin-top:34px">
+        <div class="hero-stat"><b>03</b><span>款工具</span></div>
+        <div class="hero-stat"><b>08</b><span>个真实场景</span></div>
+        <div class="hero-stat"><b>06</b><span>评分维度</span></div>
+        <div class="hero-stat"><b>02</b><span>个月持续使用</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 评测方式 ============================ -->
+  <section class="block" style="padding-top:30px">
+    <div class="wrap">
+      <div class="tools">
+        <div class="tool t-rae reveal">
+          <div class="glyph">⌘</div>
+          <h4>Trae CN</h4>
+          <div class="maker">字节跳动 · 编程智能体</div>
+          <p>能读本机文件、跑命令、自建 skill。适合需要「真的动手」的任务：写脚本、改文件、搭页面、做自动化。</p>
+          <div class="tags" style="margin-bottom:12px">
+            <span class="tag">本机文件读写</span>
+            <span class="tag">Skill 扩展</span>
+          </div>
+          <div class="score">4.3 <small>/ 5 综合</small></div>
+        </div>
+        <div class="tool t-qwen reveal">
+          <div class="glyph">Q</div>
+          <h4>千问</h4>
+          <div class="maker">阿里 · 综合问答</div>
+          <p>长文写作与结构化表达强，简历、规划、方案这类要「一次成篇」的需求完成度高。</p>
+          <div class="tags" style="margin-bottom:12px">
+            <span class="tag">长文档</span>
+            <span class="tag">排版可编辑</span>
+          </div>
+          <div class="score">4.0 <small>/ 5 综合</small></div>
+        </div>
+        <div class="tool t-doubao reveal">
+          <div class="glyph">✳</div>
+          <h4>豆包</h4>
+          <div class="maker">字节跳动 · 办公与创作</div>
+          <p>多模态与办公场景覆盖最广：PPT、剪辑、调色，甚至能设定时任务清理电脑。</p>
+          <div class="tags" style="margin-bottom:12px">
+            <span class="tag">多媒体</span>
+            <span class="tag">定时任务</span>
+          </div>
+          <div class="score">4.2 <small>/ 5 综合</small></div>
+        </div>
+      </div>
+
+      <div class="review-cta reveal">
+        <p><b style="color:var(--ink)">评测原则</b>：同一台电脑、同一批需求、不套用现成提示词模板；只记录「第一版能不能直接用」和「返工成本」。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 六维评分 ============================ -->
+  <section class="block" id="score">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Score · 六维评分</span>
+        <h2>一张图看懂能力轮廓</h2>
+        <p>满分 5 分，4 分已属优秀。点击右侧工具切换雷达图，实际差异更多来自「定位不同」而非「水平高低」。</p>
+      </div>
+
+      <div class="radar-wrap reveal">
+        <canvas id="radar" width="380" height="380"></canvas>
+        <div>
+          <div class="legend" id="radarLegend">
+            <button class="legend-item on" type="button">
+              <i class="legend-dot" style="background:#5ee1c1"></i>
+              <b>Trae CN</b> · 编程与自动化
+            </button>
+            <button class="legend-item" type="button">
+              <i class="legend-dot" style="background:#8b7bff"></i>
+              <b>千问</b> · 长文与规划
+            </button>
+            <button class="legend-item" type="button">
+              <i class="legend-dot" style="background:#ffc46b"></i>
+              <b>豆包</b> · 办公与创作
+            </button>
+          </div>
+
+          <div class="score-list" id="scoreBars" style="margin-top:20px"></div>
+
+          <p id="radarNote" style="margin:16px 0 0;font-size:12.8px;color:var(--dim);line-height:1.7"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 场景速查表 ============================ -->
+  <section class="block" id="matrix">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Matrix · 场景速查</span>
+        <h2>这件事，交给谁最合适？</h2>
+        <p>不用纠结谁更强，按任务对号入座即可。下面 8 个场景都是我自己真实跑过的。</p>
+      </div>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr><th>场景</th><th>我的选择</th><th>为什么</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>学习笔记整理</b></td>
+              <td>Trae CN<span class="pick rae">自动化</span></td>
+              <td>能直接生成 PDF 笔记与练习题文件，还能接飞书推送、本机归档，一条流水线跑完。</td>
+            </tr>
+            <tr>
+              <td><b>练习题纠错</b></td>
+              <td>Trae CN<span class="pick rae">改文件</span></td>
+              <td>在本地文件夹里定位错误并直接修改，同时按错因给出同类练习。</td>
+            </tr>
+            <tr>
+              <td><b>简历排版</b></td>
+              <td>千问<span class="pick qwen">长文</span></td>
+              <td>输出可编辑的排版稿，后续自己改内容不会把版式改崩。</td>
+            </tr>
+            <tr>
+              <td><b>大学生涯规划</b></td>
+              <td>千问<span class="pick qwen">规划</span></td>
+              <td>会把情况问清楚再动笔，长文结构清晰，像一份可执行的方案。</td>
+            </tr>
+            <tr>
+              <td><b>PPT 制作</b></td>
+              <td>豆包<span class="pick doubao">办公</span></td>
+              <td>按页生成、风格统一，改起来比自己从模板拼快得多。</td>
+            </tr>
+            <tr>
+              <td><b>视频剪辑</b></td>
+              <td>豆包<span class="pick doubao">多媒体</span></td>
+              <td>描述想要的节奏与效果就能出粗剪，适合日常记录。</td>
+            </tr>
+            <tr>
+              <td><b>图片调色</b></td>
+              <td>豆包<span class="pick doubao">多媒体</span></td>
+              <td>说清风格倾向就能出片，后期处理门槛几乎为零。</td>
+            </tr>
+            <tr>
+              <td><b>电脑文件清理</b></td>
+              <td>豆包<span class="pick doubao">定时任务</span></td>
+              <td>能设定时任务，空文件夹、缓存与垃圾文件到点自动处理。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 结论 ============================ -->
+  <section class="block" id="verdict">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Verdict · 结论</span>
+        <h2>没有全能选手，只有合适分工</h2>
+        <p>用得越久越确定：它们的边界很清晰，组合起来才是一套完整的工作流。</p>
+      </div>
+
+      <div class="verdict">
+        <div class="verdict-card reveal">
+          <h4>Trae CN · 自动化担当</h4>
+          <p>唯一能长期驻在我的文件夹里的工具。笔记流水线、桌宠、页面开发，凡是「要落地成文件」的事都靠它。</p>
+          <div class="quote">它不只是回答问题，而是把活干完。</div>
+        </div>
+        <div class="verdict-card reveal">
+          <h4>千问 · 长文担当</h4>
+          <p>写简历和生涯规划时最省心，会先确认细节再成篇，交付物能直接拿去改。</p>
+          <div class="quote">适合「要一份完整东西」的时刻。</div>
+        </div>
+        <div class="verdict-card reveal">
+          <h4>豆包 · 生活担当</h4>
+          <p>使用频率最高：PPT、剪辑、调色、清理电脑，生活里的琐事它都能接住。</p>
+          <div class="quote">不一定最深，但一定最顺手。</div>
+        </div>
+      </div>
+
+      <div class="review-cta reveal" style="margin-top:26px">
+        <p>下一步想把评测做得更硬：补充真实截图、统一任务、记录耗时与返工次数。</p>
+        <a class="back-link" href="index.html">← 返回首页</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>© <span id="year">2026</span> 张珈瑜 · 横评基于个人真实使用体验，仅供选型参考</span>
+    <span><a href="index.html">首页</a> · <a href="#top">回到顶部 ↑</a></span>
+  </div>
+</footer>
+
+<script src="assets/main.js"></script>
+</body>
+</html>
