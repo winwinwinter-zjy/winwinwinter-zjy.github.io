@@ -932,3 +932,140 @@ td b { color: var(--ink); font-weight: 600; }
   .reveal { opacity: 1; transform: none; transition: none; }
   #net { display: none; }
 }
+
+/* ============================================================================
+   作业目录
+   ========================================================================== */
+.assign-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.assign {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 24px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(155deg, rgba(17, 27, 47, 0.92), rgba(9, 15, 27, 0.86));
+  overflow: hidden;
+  transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
+}
+
+/* 两张卡片各一层顶部光晕：作业一青蓝，作业二紫金 */
+.assign::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 90% at 12% 0%, rgba(94, 225, 193, 0.10), transparent 62%);
+  pointer-events: none;
+}
+
+.assign:nth-child(2)::before {
+  background: radial-gradient(70% 90% at 88% 0%, rgba(139, 123, 255, 0.13), transparent 62%);
+}
+
+.assign:hover {
+  transform: translateY(-5px);
+  border-color: rgba(94, 225, 193, 0.38);
+  box-shadow: 0 30px 70px -42px rgba(77, 141, 255, 0.8);
+}
+
+.assign-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.assign-no {
+  font-family: var(--mono);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--cyan), var(--blue));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.assign:nth-child(2) .assign-no {
+  background-image: linear-gradient(135deg, var(--violet), var(--amber));
+}
+
+.assign-tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 1.6px;
+  color: var(--dim);
+}
+
+.assign h3 {
+  position: relative;
+  margin: 0;
+  font-size: clamp(19px, 2.2vw, 23px);
+}
+
+.assign > p {
+  position: relative;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.assign-points {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.assign-points li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 13.4px;
+  color: var(--muted);
+}
+
+.assign-points li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(94, 225, 193, 0.8);
+}
+
+.assign:nth-child(2) .assign-points li::before {
+  background: var(--violet);
+  box-shadow: 0 0 8px rgba(139, 123, 255, 0.8);
+}
+
+.assign-foot {
+  position: relative;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cyan);
+}
+
+.assign:nth-child(2) .assign-foot { color: var(--violet); }
+
+@media (max-width: 880px) {
+  .assign-grid { grid-template-columns: 1fr; }
+}
