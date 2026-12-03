@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI Agent 工具横评 · 张珈瑜</title>
-<meta name="description" content="Trae CN、千问、豆包三款 AI Agent 的真实使用横评：六维评分、8 个场景速查表与结论。" />
+<title>第一次作业 · 个人使用 AI 情况 · 张珈瑜</title>
+<meta name="description" content="第一次作业：记录张珈瑜如何把 Trae CN、千问、豆包真正用进学习任务——笔记流水线、Vibe Coding 小工具，以及 8 个场景的 AI Agent 六维横评。" />
 <meta name="theme-color" content="#060a14" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235ee1c1'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-size='30' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%2306121c'%3EZ%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="assets/style.css" />
@@ -13,6 +13,7 @@
 
 <canvas id="net"></canvas>
 
+<!-- ============================ 导航 ============================ -->
 <header class="nav">
   <div class="nav-inner">
     <a class="logo" href="index.html">
@@ -20,9 +21,9 @@
       <span class="logo-text">张珈瑜<small>AI COURSE WORK</small></span>
     </a>
     <nav class="nav-links">
-      <a href="index.html#assignments">作业目录</a>
-      <a href="index.html#works">第一次作业</a>
-      <a href="mlp.html">第二次作业</a>
+      <a href="index.html">作品首页</a>
+      <a href="#works">第一次作业</a>
+      <a href="assignment-2.html">第二次作业</a>
       <a href="#score">六维评分</a>
     </nav>
     <a class="nav-cta" href="index.html">返回首页 ←</a>
@@ -33,24 +34,132 @@
   <!-- ============================ 标题区 ============================ -->
   <section class="sub-hero">
     <div class="wrap">
-      <span class="eyebrow reveal">Review · 横评</span>
-      <h1 class="reveal">同一批任务，<br />丢给三款 AI 会怎样？</h1>
+      <span class="eyebrow reveal">Assignment 01 · 个人使用 AI 情况</span>
+      <h1 class="reveal">不是「用过」，<br />是「跑通过」</h1>
       <p class="reveal">
-        Trae CN、千问、豆包——我把学习与生活里最常出现的 8 个需求原样交给它们，
-        记录第一版能不能用、要返工几次。这不是跑分，是一份「该找谁」的速查表。
+        三个板块，对应三种能力：把重复劳动自动化、把想法变成能运行的程序、把工具体验沉淀成可复用的判断。
+        最后把三款常用 AI 放进同一套维度里做一次横评。
       </p>
-      <div class="hero-stats reveal" style="max-width:640px;margin-top:34px">
-        <div class="hero-stat"><b>03</b><span>款工具</span></div>
+      <div class="hero-stats reveal" style="max-width:760px;margin-top:34px">
+        <div class="hero-stat"><b>03</b><span>个实践板块</span></div>
         <div class="hero-stat"><b>08</b><span>个真实场景</span></div>
-        <div class="hero-stat"><b>06</b><span>评分维度</span></div>
+        <div class="hero-stat"><b>03</b><span>款 AI 工具</span></div>
         <div class="hero-stat"><b>02</b><span>个月持续使用</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ============================ 评测方式 ============================ -->
-  <section class="block" style="padding-top:30px">
+  <!-- ============================ 实践记录 ============================ -->
+  <section class="block" id="works">
     <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Works · 实践记录</span>
+        <h2>三个板块，三种能力</h2>
+        <p>自动化、从想法到可运行、判断力——这三件事都是我亲手跑通、留下成品的。</p>
+      </div>
+
+      <!-- 作品 01 -->
+      <article class="work reveal">
+        <div class="work-media">
+          <span class="no">01 / AUTOMATION</span>
+          <img
+            src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Dark%20navy%20tech%20illustration%20of%20stacked%20glowing%20document%20pages%20with%20cyan%20circuit%20lines%20flowing%20from%20them%2C%20floating%20code%20brackets%2C%20minimalist%20flat%203D%20render%2C%20subtle%20grid%20background%2C%20no%20text&image_size=landscape_4_3"
+            alt="Python 笔记自动化流水线示意图" loading="lazy" />
+        </div>
+        <div class="work-body">
+          <h3>Python 笔记自动化流水线</h3>
+          <p>画一张思维导图，剩下的交给自建 skill：生成详细课堂笔记 PDF、配套 .py 练习题，通过飞书推送到手机、平板和电脑，最后由本机监听程序自动归档到指定文件夹。</p>
+          <ul class="work-points">
+            <li>自建 Trae skill，从「课堂思维导图」到「成稿笔记 + 练习题」全流程自动化</li>
+            <li>飞书多端推送：手机、平板、电脑三个账号同时收到同一天的学习材料</li>
+            <li>Python 文档生成 + PDF 排版，练习题按知识点分文件打包</li>
+            <li>PowerShell 文件监听，识别到飞书新文件即自动归入课程文件夹</li>
+          </ul>
+          <div class="flow">
+            <div class="flow-step"><b>画思维导图</b><span>INPUT</span></div>
+            <div class="flow-step"><b>Skill 生成笔记</b><span>PDF + ZIP</span></div>
+            <div class="flow-step"><b>飞书多端推送</b><span>PUSH</span></div>
+            <div class="flow-step"><b>自动归档</b><span>ARCHIVE</span></div>
+          </div>
+          <div class="tags">
+            <span class="tag">Trae Skill</span>
+            <span class="tag">飞书 API</span>
+            <span class="tag">Python</span>
+            <span class="tag">PowerShell</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 作品 02 -->
+      <article class="work reveal">
+        <div class="work-media">
+          <span class="no">02 / VIBE CODING</span>
+          <img
+            src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Cozy%20dark%20desk%20illustration%20with%20a%20laptop%20showing%20a%20cute%20cartoon%20dog%20desktop%20pet%2C%20warm%20amber%20lamp%20light%2C%20teal%20screen%20glow%2C%20minimalist%20vector%20art%2C%20no%20text&image_size=landscape_4_3"
+            alt="桌宠与桌面小工具示意图" loading="lazy" />
+        </div>
+        <div class="work-body">
+          <h3>小工具与 Vibe Coding</h3>
+          <p>把「我想要一个……的东西」描述清楚，剩下的交给 AI 写第一版，我在自己的电脑上跑通、改错、留下能用的成品。</p>
+          <ul class="work-points">
+            <li>桌宠「咖喱狗」：描述功能 + 提供素材，直接产出可双击运行的 exe</li>
+            <li>练习题批量纠错：定位错误、在本机直接修改，并针对错因给出举一反三的练习</li>
+            <li>OpenCV 自学实验：图片读取、灰度化、Canny 边缘检测一次性跑通</li>
+          </ul>
+          <pre class="code"><span class="c"># 自学 OpenCV 时跑通的第一个脚本</span>
+<span class="k">import</span> cv2
+<span class="k">import</span> numpy <span class="k">as</span> np
+
+img = np.zeros((<span class="s">300</span>, <span class="s">300</span>, <span class="s">3</span>), dtype=np.uint8)
+cv2.circle(img, (<span class="s">150</span>, <span class="s">150</span>), <span class="s">100</span>, (<span class="s">0</span>, <span class="s">0</span>, <span class="s">255</span>), -<span class="s">1</span>)
+
+gray  = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)   <span class="c"># 灰度化</span>
+edges = cv2.Canny(gray, <span class="s">50</span>, <span class="s">150</span>)              <span class="c"># 边缘检测</span></pre>
+          <div class="tags">
+            <span class="tag">桌面应用</span>
+            <span class="tag">OpenCV</span>
+            <span class="tag">代码审查</span>
+            <span class="tag">提示工程</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 作品 03 -->
+      <article class="work reveal">
+        <div class="work-media">
+          <span class="no">03 / BENCHMARK</span>
+          <img
+            src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Futuristic%20comparison%20scene%20with%20three%20glowing%20spheres%20in%20cyan%20violet%20and%20amber%20floating%20above%20a%20dark%20holographic%20grid%20with%20thin%20light%20beams%20between%20them%2C%20minimalist%203D%20render%2C%20no%20text&image_size=landscape_4_3"
+            alt="AI Agent 横评示意图" loading="lazy" />
+        </div>
+        <div class="work-body">
+          <h3>AI Agent 工具横评</h3>
+          <p>把同一批真实任务丢给 Trae CN、千问、豆包，看它们各自接得住什么、接不住什么。结论不是「谁最强」，而是「这件事该找谁」。</p>
+          <ul class="work-points">
+            <li>覆盖 8 个真实场景：笔记整理、练习题纠错、简历、生涯规划、PPT、视频剪辑、图片调色、文件清理</li>
+            <li>六维评分：编程自动化 / 文档办公 / 创意生产 / 易上手 / 生态联动 / 性价比</li>
+            <li>配场景速查表，按需求直接对号入座</li>
+          </ul>
+          <div class="tags">
+            <span class="tag">横向评测</span>
+            <span class="tag">场景对比</span>
+            <span class="tag">真实截图</span>
+          </div>
+          <a class="work-link" href="#score">阅读完整横评 <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================ 工具横评 ============================ -->
+  <section class="block" id="review">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Review · 工具横评</span>
+        <h2>同一批任务，丢给三款 AI 会怎样？</h2>
+        <p>Trae CN、千问、豆包——我把学习与生活里最常出现的 8 个需求原样交给它们，记录第一版能不能用、要返工几次。这不是跑分，是一份「该找谁」的速查表。</p>
+      </div>
+
       <div class="tools">
         <div class="tool t-rae reveal">
           <div class="glyph">⌘</div>
@@ -218,7 +327,7 @@
 
       <div class="review-cta reveal" style="margin-top:26px">
         <p>下一步想把评测做得更硬：补充真实截图、统一任务、记录耗时与返工次数。</p>
-        <a class="back-link" href="index.html">← 返回首页</a>
+        <a class="back-link" href="index.html">← 返回作品首页</a>
       </div>
     </div>
   </section>
@@ -226,8 +335,8 @@
 
 <footer>
   <div class="wrap footer-inner">
-    <span>© <span id="year">2026</span> 张珈瑜 · 横评基于个人真实使用体验，仅供选型参考</span>
-    <span><a href="index.html">首页</a> · <a href="#top">回到顶部 ↑</a></span>
+    <span>© <span id="year">2026</span> 张珈瑜 · 第一次作业 · 横评基于个人真实使用体验，仅供选型参考</span>
+    <span><a href="index.html">作品首页</a> · <a href="#top">回到顶部 ↑</a></span>
   </div>
 </footer>
 

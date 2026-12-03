@@ -938,7 +938,8 @@ td b { color: var(--ink); font-weight: 600; }
    ========================================================================== */
 .assign-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* 自适应：每张卡片最小 320px，随作品数量自动换行扩展 */
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 18px;
 }
 
