@@ -9,15 +9,15 @@
      页面基础样式（深色科技风，突出红蓝两类数据）
      ============================================================ */
   :root {
-    --bg: #070b15;
-    --panel: #0e1626;
-    --panel-2: #0a1120;
-    --line: rgba(120, 160, 255, 0.14);
-    --text: #e9eefb;
-    --muted: #8b9cbb;
-    --blue: #3884ff;
-    --red: #ff526c;
-    --accent: #5ee1c1;
+    --bg: #f7f7f4;
+    --panel: #ffffff;
+    --panel-2: #f4f5f2;
+    --line: rgba(22, 24, 29, 0.12);
+    --text: #14161b;
+    --muted: #525a67;
+    --blue: #2f6bff;
+    --red: #e23f5a;
+    --accent: #0e9a88;
     --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   }
 
@@ -39,8 +39,8 @@
     inset: -20% -10% auto -10%;
     height: 70vh;
     background:
-      radial-gradient(40% 50% at 20% 20%, rgba(56, 132, 255, 0.16), transparent 70%),
-      radial-gradient(35% 45% at 80% 10%, rgba(255, 82, 108, 0.12), transparent 70%);
+      radial-gradient(40% 50% at 20% 20%, rgba(14, 154, 136, 0.10), transparent 70%),
+      radial-gradient(35% 45% at 80% 10%, rgba(47, 107, 255, 0.08), transparent 70%);
     pointer-events: none;
     z-index: 0;
   }
@@ -62,7 +62,7 @@
   }
 
   header h1 span {
-    background: linear-gradient(90deg, #7dd3fc, #5ee1c1 55%, #ffd479);
+    background: linear-gradient(90deg, #0e9a88, #2f6bff 55%, #b9791b);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -88,7 +88,7 @@
     border: 1px solid var(--line);
     border-radius: 16px;
     padding: 16px;
-    box-shadow: 0 18px 45px -30px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 18px 40px -30px rgba(22, 24, 29, 0.35);
   }
 
   .panel-title {
@@ -98,7 +98,7 @@
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.6px;
-    color: #c7d5f0;
+    color: var(--text);
     margin-bottom: 12px;
   }
 
@@ -107,8 +107,8 @@
     font-size: 11px;
     font-weight: 500;
     color: var(--accent);
-    background: rgba(94, 225, 193, 0.1);
-    border: 1px solid rgba(94, 225, 193, 0.28);
+    background: rgba(14, 154, 136, 0.1);
+    border: 1px solid rgba(14, 154, 136, 0.28);
     border-radius: 999px;
     padding: 3px 9px;
   }
@@ -138,7 +138,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(22, 24, 29, 0.03);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 4px;
@@ -160,9 +160,9 @@
   .seg button:hover { color: var(--text); }
 
   .seg button.active {
-    background: linear-gradient(180deg, rgba(56, 132, 255, 0.35), rgba(56, 132, 255, 0.16));
-    color: #dbe8ff;
-    box-shadow: inset 0 0 0 1px rgba(120, 170, 255, 0.35);
+    background: linear-gradient(180deg, rgba(14, 154, 136, 0.18), rgba(14, 154, 136, 0.08));
+    color: #0a6f63;
+    box-shadow: inset 0 0 0 1px rgba(14, 154, 136, 0.35);
   }
 
   /* 滑杆 */
@@ -172,7 +172,7 @@
     -webkit-appearance: none;
     height: 4px;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(22, 24, 29, 0.12);
     outline: none;
     cursor: pointer;
   }
@@ -182,17 +182,17 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: #eaf2ff;
-    border: 2px solid #3884ff;
-    box-shadow: 0 0 12px rgba(56, 132, 255, 0.75);
+    background: #fff;
+    border: 2px solid #0e9a88;
+    box-shadow: 0 0 10px rgba(14, 154, 136, 0.5);
   }
 
   input[type="range"]::-moz-range-thumb {
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: #eaf2ff;
-    border: 2px solid #3884ff;
+    background: #fff;
+    border: 2px solid #0e9a88;
   }
 
   /* 按钮组 */
@@ -205,7 +205,7 @@
   .btn {
     appearance: none;
     border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.035);
+    background: rgba(22, 24, 29, 0.03);
     color: var(--text);
     font-family: inherit;
     font-size: 12.5px;
@@ -215,14 +215,14 @@
     transition: 0.18s;
   }
 
-  .btn:hover { background: rgba(255, 255, 255, 0.075); }
+  .btn:hover { background: rgba(22, 24, 29, 0.06); }
   .btn:active { transform: translateY(1px); }
 
   .btn.primary {
     grid-column: span 2;
-    background: linear-gradient(180deg, rgba(94, 225, 193, 0.28), rgba(94, 225, 193, 0.12));
-    border-color: rgba(94, 225, 193, 0.35);
-    color: #d9fff6;
+    background: linear-gradient(180deg, rgba(14, 154, 136, 0.18), rgba(14, 154, 136, 0.08));
+    border-color: rgba(14, 154, 136, 0.4);
+    color: #0a6f63;
     font-weight: 600;
   }
 
@@ -231,24 +231,24 @@
     margin-top: 4px;
     padding: 12px;
     border-radius: 10px;
-    background: rgba(56, 132, 255, 0.06);
-    border: 1px solid rgba(120, 170, 255, 0.16);
+    background: rgba(47, 107, 255, 0.05);
+    border: 1px solid var(--line);
     font-size: 12px;
     line-height: 1.7;
-    color: #b9c8e6;
+    color: var(--muted);
   }
 
   .net .row { display: flex; justify-content: space-between; gap: 8px; }
-  .net .row span:last-child { font-family: var(--mono); color: #e7f0ff; }
-  .net .arrow { color: #5ee1c1; }
+  .net .row span:last-child { font-family: var(--mono); color: var(--text); }
+  .net .arrow { color: var(--accent); }
 
   /* ---------- 决策边界画布 ---------- */
   .canvas-box {
     position: relative;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid rgba(120, 170, 255, 0.18);
-    background: #060a13;
+    border: 1px solid var(--line);
+    background: #ffffff;
   }
 
   #bd {
@@ -293,7 +293,7 @@
   .stat {
     padding: 10px 11px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(22, 24, 29, 0.03);
     border: 1px solid var(--line);
   }
 
@@ -307,11 +307,11 @@
     margin-top: 4px;
     font-family: var(--mono);
     font-size: 17px;
-    color: #eaf2ff;
+    color: var(--text);
   }
 
-  .stat .v.good { color: #5ee1c1; }
-  .stat .v.warn { color: #ffd479; }
+  .stat .v.good { color: #0e9a88; }
+  .stat .v.warn { color: #b9791b; }
 
   /* ---------- 底部说明 ---------- */
   .notes {
@@ -324,25 +324,25 @@
   .note {
     padding: 13px 14px;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.028);
+    background: rgba(22, 24, 29, 0.025);
     border: 1px solid var(--line);
     font-size: 12px;
     line-height: 1.65;
-    color: #a9b8d6;
+    color: var(--muted);
   }
 
   .note h3 {
     margin: 0 0 5px;
     font-size: 12.5px;
-    color: #dfe9fb;
+    color: var(--text);
     font-weight: 600;
   }
 
   .note code {
     font-family: var(--mono);
     font-size: 11.5px;
-    color: #ffd479;
-    background: rgba(255, 212, 121, 0.09);
+    color: #b9791b;
+    background: rgba(185, 121, 27, 0.10);
     padding: 1px 5px;
     border-radius: 4px;
   }
@@ -350,7 +350,7 @@
   footer {
     margin-top: 18px;
     font-size: 11.5px;
-    color: #5f6f8d;
+    color: var(--dim);
     text-align: center;
     line-height: 1.7;
   }
@@ -431,8 +431,8 @@
         <canvas id="bd"></canvas>
       </div>
       <div class="legend">
-        <span><i class="dot" style="background:#ff526c"></i>类别 1（红点）</span>
-        <span><i class="dot" style="background:#3884ff"></i>类别 0（蓝点）</span>
+        <span><i class="dot" style="background:#e23f5a"></i>类别 1（红点）</span>
+        <span><i class="dot" style="background:#2f6bff"></i>类别 0（蓝点）</span>
         <span style="margin-left:auto">中线为 <code>p = 0.5</code> 的分界</span>
       </div>
     </section>
@@ -767,18 +767,18 @@ const field = new Float32Array(CFG.grid * CFG.grid);
 // 概率 → 颜色 的查找表（0 是蓝色类别 0，255 是红色类别 1，中间是白色分界线）
 const LUT = new Uint8Array(256 * 3);
 (function buildLUT() {
-  const c0 = [34, 88, 178];  // 类别 0 的底色（偏深蓝，避免和散点抢眼）
-  const c1 = [178, 46, 74];  // 类别 1 的底色（偏深红）
+  const c0 = [206, 224, 248];  // 类别 0 的底色（浅蓝）
+  const c1 = [248, 212, 218];  // 类别 1 的底色（浅红）
   for (let i = 0; i < 256; i++) {
     const t = i / 255;
     let r = c0[0] + (c1[0] - c0[0]) * t;
     let g = c0[1] + (c1[1] - c0[1]) * t;
     let b = c0[2] + (c1[2] - c0[2]) * t;
-    // 在 p ≈ 0.5 附近提亮，画出一条清晰的白色决策边界
+    // 在 p ≈ 0.5 附近压暗，画出一条清晰的深色决策边界
     const edge = Math.max(0, 1 - Math.abs(t - 0.5) / 0.028);
-    r += (245 - r) * edge * 0.9;
-    g += (250 - g) * edge * 0.9;
-    b += (255 - b) * edge * 0.9;
+    r += (70 - r) * edge * 0.85;
+    g += (78 - g) * edge * 0.85;
+    b += (90 - b) * edge * 0.85;
     LUT[i * 3] = r; LUT[i * 3 + 1] = g; LUT[i * 3 + 2] = b;
   }
 })();
@@ -833,7 +833,7 @@ function drawBoundary() {
 
   /* ---- 6.3 绘制坐标参考线 ---- */
   ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.strokeStyle = 'rgba(20,24,32,0.12)';
   ctx.lineWidth = 1;
   for (const g of [-0.5, 0, 0.5]) {
     const [px] = toPixel(g, 0, w, h);
@@ -848,10 +848,10 @@ function drawBoundary() {
     const [px, py] = toPixel(p[0], p[1], w, h);
     ctx.beginPath();
     ctx.arc(px, py, 4.2, 0, Math.PI * 2);
-    ctx.fillStyle = p[2] ? '#ff526c' : '#3884ff';
+    ctx.fillStyle = p[2] ? '#e23f5a' : '#2f6bff';
     ctx.fill();
     ctx.lineWidth = 1.4;
-    ctx.strokeStyle = 'rgba(6,10,19,0.9)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
     ctx.stroke();
   }
 }
@@ -874,8 +874,8 @@ function drawLoss() {
 
   /* ---- 7.1 网格与坐标刻度 ---- */
   ctx.font = '11px ' + getComputedStyle(document.body).getPropertyValue('--mono');
-  ctx.fillStyle = 'rgba(139,156,187,0.85)';
-  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.fillStyle = 'rgba(80,88,100,0.85)';
+  ctx.strokeStyle = 'rgba(20,24,32,0.09)';
   ctx.lineWidth = 1;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
@@ -905,8 +905,8 @@ function drawLoss() {
 
     // 曲线下方的渐变填充，让下降趋势更直观
     const fill = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-    fill.addColorStop(0, 'rgba(94,225,193,0.30)');
-    fill.addColorStop(1, 'rgba(94,225,193,0)');
+    fill.addColorStop(0, 'rgba(14,154,136,0.22)');
+    fill.addColorStop(1, 'rgba(14,154,136,0)');
     ctx.beginPath();
     ctx.moveTo(xAt(0), padT + plotH);
     for (let i = 0; i < n; i++) ctx.lineTo(xAt(i), yAt(state.losses[i]));
@@ -917,8 +917,8 @@ function drawLoss() {
 
     // 曲线本体
     const stroke = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
-    stroke.addColorStop(0, '#5ee1c1');
-    stroke.addColorStop(1, '#7dd3fc');
+    stroke.addColorStop(0, '#0e9a88');
+    stroke.addColorStop(1, '#2f6bff');
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
       const x = xAt(i), y = yAt(state.losses[i]);
@@ -933,12 +933,12 @@ function drawLoss() {
     const cx = xAt(n - 1), cy = yAt(state.losses[n - 1]);
     ctx.beginPath();
     ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#eaf2ff';
+    ctx.fillStyle = '#ffffff';
     ctx.fill();
   }
 
   /* ---- 7.3 坐标轴标题 ---- */
-  ctx.fillStyle = 'rgba(139,156,187,0.7)';
+  ctx.fillStyle = 'rgba(80,88,100,0.75)';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText('Loss', 6, 2);

@@ -69,7 +69,7 @@
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(140, 200, 255, 0.55)';
+        ctx.fillStyle = 'rgba(90, 105, 125, 0.35)';
         ctx.fill();
       }
 
@@ -83,7 +83,7 @@
             ctx.beginPath();
             ctx.moveTo(points[a].x, points[a].y);
             ctx.lineTo(points[b].x, points[b].y);
-            ctx.strokeStyle = 'rgba(94, 225, 193, ' + (0.16 * (1 - d / LINK_DIST)).toFixed(3) + ')';
+            ctx.strokeStyle = 'rgba(14, 154, 136, ' + (0.14 * (1 - d / LINK_DIST)).toFixed(3) + ')';
             ctx.lineWidth = 0.8;
             ctx.stroke();
           }
@@ -177,17 +177,17 @@
 
     var TOOLS = [
       {
-        key: 'rae', name: 'Trae CN', color: '#5ee1c1',
+        key: 'rae', name: 'Trae CN', color: '#0e9a88',
         scores: [5.0, 3.5, 3.0, 4.0, 4.0, 4.5],
         note: '把「写代码 + 自动化 + 本机操作」串起来的一把好手'
       },
       {
-        key: 'qwen', name: '千问', color: '#8b7bff',
+        key: 'qwen', name: '千问', color: '#6353c9',
         scores: [3.5, 4.5, 3.5, 4.5, 3.5, 4.5],
         note: '长文档与规划类任务稳，简历、生涯规划都能直接交付'
       },
       {
-        key: 'doubao', name: '豆包', color: '#ffc46b',
+        key: 'doubao', name: '豆包', color: '#b9791b',
         scores: [3.0, 4.5, 5.0, 5.0, 4.0, 4.5],
         note: '办公全家桶：PPT、剪辑、调色、定时清理一应俱全'
       }
@@ -223,7 +223,7 @@
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.closePath();
-        ctx.strokeStyle = ring === 4 ? 'rgba(140,175,230,0.28)' : 'rgba(140,175,230,0.12)';
+        ctx.strokeStyle = ring === 4 ? 'rgba(20,24,32,0.22)' : 'rgba(20,24,32,0.10)';
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -233,13 +233,13 @@
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(cx + Math.cos(angle) * R, cy + Math.sin(angle) * R);
-        ctx.strokeStyle = 'rgba(140,175,230,0.14)';
+        ctx.strokeStyle = 'rgba(20,24,32,0.12)';
         ctx.stroke();
 
         // 轴标签
         var lx = cx + Math.cos(angle) * (R + 26);
         var ly = cy + Math.sin(angle) * (R + 26);
-        ctx.fillStyle = 'rgba(147,163,196,0.95)';
+        ctx.fillStyle = 'rgba(70,78,90,0.95)';
         ctx.font = '11.5px "PingFang SC", "Microsoft YaHei", sans-serif';
         ctx.textAlign = Math.abs(Math.cos(angle)) < 0.25 ? 'center' : (Math.cos(angle) > 0 ? 'left' : 'right');
         ctx.textBaseline = 'middle';
@@ -280,7 +280,7 @@
       });
 
       // 中心说明
-      ctx.fillStyle = 'rgba(147,163,196,0.6)';
+      ctx.fillStyle = 'rgba(70,78,90,0.6)';
       ctx.font = '10px ui-monospace, Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.fillText('SCORE / 5', cx, cy + R + 40);
