@@ -1,7 +1,8 @@
 /* ============================================================================
    公共交互脚本
    1) 滚动渐入 + 导航状态
-   2) 横评页的六维雷达图
+   2) 像素小人背景装饰（随机均匀分布 + 漂浮动画）
+   3) 横评页的六维雷达图
    ========================================================================== */
 (function () {
   'use strict';
@@ -66,7 +67,44 @@
   }
 
   /* ==========================================================================
-     2. 六维雷达图（仅横评详情页使用）
+     2. 像素小人背景装饰
+     网格分区 + 格内随机偏移：保证整体均匀、局部随机；大小/旋转/动画相位均随机
+     ========================================================================== */
+  function initDeco() {
+    var host = document.getElementById('deco');
+    if (!host) return;
+
+    var mobile = window.innerWidth < 640;
+    var cols = mobile ? 2 : 4;
+    var rows = 2;
+    var count = cols * rows; // 桌面 8 个（每个角色 2 次），移动端 4 个
+    var sources = ['assets/deco/winter-1.png', 'assets/deco/winter-2.png', 'assets/deco/winter-3.png', 'assets/deco/winter-4.png'];
+    var rand = function (min, max) { return min + Math.random() * (max - min); };
+
+    // 角色顺序打乱后循环取用，保证四个角色都出现且分布不扎堆
+    var pool = [];
+    for (var i = 0; i < count; i++) pool.push(sources[i % 4]);
+    pool.sort(function () { return Math.random() - 0.5; });
+
+    for (var k = 0; k < count; k++) {
+      var col = k % cols, row = Math.floor(k / cols);
+      var img = document.createElement('img');
+      img.src = pool[k];
+      img.alt = '';
+      img.loading = 'lazy';
+      // 格内随机落点（留出边距，避免出界或贴边）
+      img.style.left = (col * 100 / cols + rand(3, 100 / cols - 16)) + '%';
+      img.style.top = (row * 100 / rows + rand(6, 100 / rows - 32)) + '%';
+      img.style.width = Math.round(mobile ? rand(40, 72) : rand(56, 120)) + 'px';
+      img.style.setProperty('--rot', rand(-10, 10).toFixed(1) + 'deg');
+      img.style.animationDuration = rand(7, 12).toFixed(1) + 's';
+      img.style.animationDelay = (-rand(0, 12)).toFixed(1) + 's';
+      host.appendChild(img);
+    }
+  }
+
+  /* ==========================================================================
+     3. 六维雷达图（仅横评详情页使用）
      ========================================================================== */
   function initRadar() {
     var canvas = document.getElementById('radar');
@@ -240,6 +278,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     initReveal();
     initNav();
+    initDeco();
     initRadar();
 
     // 页脚年份
