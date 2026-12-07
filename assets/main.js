@@ -1,114 +1,13 @@
 /* ============================================================================
    公共交互脚本
-   1) 神经网络粒子背景
-   2) 滚动渐入 + 导航状态
-   3) 横评页的六维雷达图
+   1) 滚动渐入 + 导航状态
+   2) 横评页的六维雷达图
    ========================================================================== */
 (function () {
   'use strict';
 
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   /* ==========================================================================
-     1. 神经网络粒子背景
-     每个粒子缓慢漂移，距离足够近时连一条不断变淡的线，模拟神经元连接
-     ========================================================================== */
-  function initParticles() {
-    var canvas = document.getElementById('net');
-    if (!canvas || reduceMotion) return;
-
-    var ctx = canvas.getContext('2d');
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = 0, H = 0;
-    var points = [];
-    var mouse = { x: -9999, y: -9999 };
-    var LINK_DIST = 132; // 连线的最大距离
-
-    function resize() {
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      canvas.style.width = W + 'px';
-      canvas.style.height = H + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      // 依据屏幕面积决定粒子数量，移动端更少
-      var count = Math.min(96, Math.max(34, Math.round(W * H / 19000)));
-      points = [];
-      for (var i = 0; i < count; i++) {
-        points.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          vx: (Math.random() - 0.5) * 0.25,
-          vy: (Math.random() - 0.5) * 0.25,
-          r: Math.random() * 1.5 + 0.8
-        });
-      }
-    }
-
-    function tick() {
-      ctx.clearRect(0, 0, W, H);
-
-      for (var i = 0; i < points.length; i++) {
-        var p = points[i];
-        p.x += p.vx;
-        p.y += p.vy;
-
-        // 撞到边缘就反向，保证粒子始终在画面内
-        if (p.x < 0 || p.x > W) p.vx *= -1;
-        if (p.y < 0 || p.y > H) p.vy *= -1;
-
-        // 鼠标附近的粒子轻微排斥，增加一点互动感
-        var dxm = p.x - mouse.x, dym = p.y - mouse.y;
-        var dm = Math.hypot(dxm, dym);
-        if (dm < 110) {
-          p.x += dxm / dm * 0.6;
-          p.y += dym / dm * 0.6;
-        }
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(90, 105, 125, 0.35)';
-        ctx.fill();
-      }
-
-      // 两两连线：距离越近越亮
-      for (var a = 0; a < points.length; a++) {
-        for (var b = a + 1; b < points.length; b++) {
-          var dx = points[a].x - points[b].x;
-          var dy = points[a].y - points[b].y;
-          var d = Math.hypot(dx, dy);
-          if (d < LINK_DIST) {
-            ctx.beginPath();
-            ctx.moveTo(points[a].x, points[a].y);
-            ctx.lineTo(points[b].x, points[b].y);
-            ctx.strokeStyle = 'rgba(14, 154, 136, ' + (0.14 * (1 - d / LINK_DIST)).toFixed(3) + ')';
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
-        }
-      }
-
-      requestAnimationFrame(tick);
-    }
-
-    window.addEventListener('resize', resize);
-    window.addEventListener('mousemove', function (e) {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    });
-    window.addEventListener('mouseout', function () {
-      mouse.x = -9999;
-      mouse.y = -9999;
-    });
-
-    resize();
-    requestAnimationFrame(tick);
-  }
-
-  /* ==========================================================================
-     2. 滚动渐入 & 导航
+     1. 滚动渐入 & 导航
      ========================================================================== */
   function initReveal() {
     var items = document.querySelectorAll('.reveal');
@@ -167,7 +66,7 @@
   }
 
   /* ==========================================================================
-     3. 六维雷达图（仅横评详情页使用）
+     2. 六维雷达图（仅横评详情页使用）
      ========================================================================== */
   function initRadar() {
     var canvas = document.getElementById('radar');
@@ -339,7 +238,6 @@
      启动
      ========================================================================== */
   document.addEventListener('DOMContentLoaded', function () {
-    initParticles();
     initReveal();
     initNav();
     initRadar();
