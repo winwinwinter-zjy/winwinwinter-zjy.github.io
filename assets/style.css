@@ -681,8 +681,8 @@ section.block {
    ========================================================================== */
 .about {
   display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
-  gap: 34px;
+  grid-template-columns: 1fr;
+  gap: 24px;
   align-items: start;
 }
 
@@ -701,6 +701,7 @@ section.block {
 }
 
 .about-card {
+  max-width: 420px;
   padding: 24px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
