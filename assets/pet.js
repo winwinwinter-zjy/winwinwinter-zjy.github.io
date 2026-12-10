@@ -304,7 +304,8 @@
     else if (act === 'walk') { if (walking) { stopWalk(); say('那就歇一会儿'); } else { startWalk(); } }
     else if (act === 'sleep') { stopWalk(); stopFollow(); sleeping = true; pet.classList.add('sleeping'); say('晚安… Z z z', 2600); }
     else if (act === 'follow') { if (following) { stopFollow(); say('不跟啦，我自己玩'); } else { startFollow(); } }
-    else if (act === 'resize') { flash('pulse', 700); say('用滚轮可以给我调大小（0.35x - 2.5x）', 3000); }
+    else if (act === 'size-up') { applyScale(scale + 0.15); say('变大一点！'); }
+    else if (act === 'size-down') { applyScale(scale - 0.15); say('变小一点～'); }
     else if (act === 'pin') { togglePin(); }
     else if (act === 'exit') { closePet(); }
   });
