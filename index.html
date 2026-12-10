@@ -172,7 +172,7 @@
 <!-- ============================ 咖喱狗在线体验 ============================ -->
 <div class="pet-modal" id="petModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="桌宠咖喱狗在线体验">
   <div class="pet-stage" id="petStage">
-    <div class="pet-hint">拖动它 · 单击互动 · 右键或「菜单」看选项 · 滚轮缩放</div>
+    <div class="pet-hint">悬停问好 · 拖动 · 单击互动 · 右键或「菜单」体验全部状态 · 滚轮缩放</div>
     <button class="pet-close" id="petClose" type="button">退出体验 ✕</button>
     <button class="pet-menu-btn" id="petMenuBtn" type="button">菜单</button>
 
@@ -181,51 +181,19 @@
       <div class="pet-hearts" id="petHearts" aria-hidden="true"></div>
       <div class="pet-zzz" id="petZzz" aria-hidden="true">Z z z</div>
       <div class="pet-body">
-        <svg class="pet-svg" viewBox="0 0 200 210" role="img" aria-label="咖喱狗">
-          <g class="pet-tail">
-            <path d="M150 130 q30 -6 30 -34 q0 -14 -12 -18" fill="none" stroke="#d9941f" stroke-width="14" stroke-linecap="round"/>
-          </g>
-          <ellipse cx="72" cy="178" rx="17" ry="12" fill="#d9941f"/>
-          <ellipse cx="128" cy="178" rx="17" ry="12" fill="#d9941f"/>
-          <ellipse cx="100" cy="138" rx="52" ry="44" fill="#e8a23a"/>
-          <ellipse cx="100" cy="146" rx="34" ry="30" fill="#f7d79a"/>
-          <ellipse cx="70" cy="176" rx="15" ry="10" fill="#f0b855"/>
-          <ellipse cx="130" cy="176" rx="15" ry="10" fill="#f0b855"/>
-          <g class="pet-head">
-            <path d="M62 66 q-18 -10 -20 -34 q0 -14 14 -12 q18 6 22 34" fill="#c9821f"/>
-            <path d="M138 66 q18 -10 20 -34 q0 -14 -14 -12 q-18 6 -22 34" fill="#c9821f"/>
-            <ellipse cx="100" cy="82" rx="49" ry="44" fill="#f0b855"/>
-            <ellipse cx="100" cy="96" rx="27" ry="20" fill="#fdf1d2"/>
-            <g class="pet-eyes">
-              <circle cx="81" cy="76" r="5" fill="#4a3413"/>
-              <circle cx="119" cy="76" r="5" fill="#4a3413"/>
-              <circle cx="82.6" cy="74" r="1.6" fill="#fffdf6"/>
-              <circle cx="120.6" cy="74" r="1.6" fill="#fffdf6"/>
-            </g>
-            <g class="pet-eyes-closed">
-              <path d="M74 76 q7 7 14 0" fill="none" stroke="#4a3413" stroke-width="3" stroke-linecap="round"/>
-              <path d="M112 76 q7 7 14 0" fill="none" stroke="#4a3413" stroke-width="3" stroke-linecap="round"/>
-            </g>
-            <ellipse cx="100" cy="92" rx="6.5" ry="5" fill="#4a3413"/>
-            <path d="M100 97 v5" stroke="#4a3413" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M100 102 q-8 8 -14 2" fill="none" stroke="#4a3413" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M100 102 q8 8 14 2" fill="none" stroke="#4a3413" stroke-width="2.4" stroke-linecap="round"/>
-            <ellipse class="pet-tongue" cx="100" cy="108" rx="5.5" ry="4" fill="#e08072"/>
-            <rect x="66" y="118" width="68" height="10" rx="5" fill="#c06a55"/>
-            <circle cx="100" cy="128" r="6" fill="#d9941f" stroke="#fffdf6" stroke-width="2"/>
-          </g>
-        </svg>
+        <img class="pet-img" id="petImg" src="assets/pet/peek.png" alt="咖喱狗" draggable="false">
       </div>
-      <div class="pet-bone" id="petBone" aria-hidden="true"></div>
     </div>
 
     <div class="pet-menu" id="petMenu" role="menu">
       <button type="button" data-act="chat" role="menuitem">陪我聊聊天</button>
       <button type="button" data-act="pet" role="menuitem">摸摸头</button>
       <button type="button" data-act="feed" role="menuitem">喂吃的</button>
-      <button type="button" data-act="walk" role="menuitem">让她走路</button>
+      <button type="button" data-act="walk" role="menuitem">陪妈妈散步</button>
       <button type="button" data-act="sleep" role="menuitem">让她睡觉</button>
       <button type="button" data-act="follow" role="menuitem">跟随鼠标</button>
+      <button type="button" data-act="mj" role="menuitem">mj</button>
+      <button type="button" data-act="work" role="menuitem">陪我干活</button>
       <button type="button" data-act="size-up" role="menuitem">放大一点</button>
       <button type="button" data-act="size-down" role="menuitem">缩小一点</button>
       <button type="button" data-act="pin" role="menuitem">置顶开关</button>
